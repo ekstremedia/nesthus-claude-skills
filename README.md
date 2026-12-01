@@ -1,0 +1,85 @@
+# Nesthus Claude skills
+
+My [Claude Code](https://claude.com/claude-code) skills, packaged so they work in any repository. Each skill holds a workflow; the project it runs in supplies the specifics (test commands, merge method, issue tracker) through its own `AGENTS.md` or `CLAUDE.md`.
+
+## Skills
+
+| Skill | What it does |
+| --- | --- |
+| [`/finish`](skills/finish/SKILL.md) `[extra instructions]` | Finishes the work in hand, runs the project's full check and fixes every failure, then commits, pushes and opens a pull request (as a draft if a failure cannot be fixed). Moves the issues to review. |
+| [`/merge`](skills/merge/SKILL.md) `[pr-number]` | Merges the branch's pull request once it is open, mergeable and green, pulls the default branch, and reconciles every issue it belongs to: done, merge commit noted, follow-up work registered. Never deploys. |
+
+Both run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (the full check and a pull request for `/finish`, the merge for `/merge`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request.
+
+## Install
+
+Pick one of the two ways. Installing both gives you every skill twice.
+
+### As a plugin
+
+Inside Claude Code:
+
+```text
+/plugin marketplace add ekstremedia/nesthus-claude-skills
+/plugin install nesthus@nesthus
+```
+
+The skills are then `/nesthus:finish` and `/nesthus:merge`, and update with new releases of this repo.
+
+### As personal skills
+
+```bash
+git clone https://github.com/ekstremedia/nesthus-claude-skills.git
+cd nesthus-claude-skills
+./install.sh
+```
+
+This links each skill into `~/.claude/skills`, so it is available as plain `/finish` and `/merge` in every project, and an edit in the clone takes effect at once. `./install.sh --uninstall` removes the links again; an existing skill of the same name is never overwritten.
+
+A personal skill takes precedence over a project skill with the same name, so a repo's own `.claude/skills/merge` is shadowed while this one is installed.
+
+### Requirements
+
+- Claude Code
+- `git`, and the [GitHub CLI](https://cli.github.com/) (`gh`) signed in to the repository's host
+- For issue tracking: the tracker's MCP server (Notion, Linear, Jira and so on) connected in Claude Code, or GitHub Issues
+
+## Teaching a skill your project
+
+The skills read the project's agent instructions (`AGENTS.md`, `CLAUDE.md` and the files they import) before doing anything, and those rules win over the skill's defaults. Spell out what you want and the skills follow it:
+
+| The skill looks for | Used by | Fallback when the project says nothing |
+| --- | --- | --- |
+| The full check: commands and order | `/finish` | test, typecheck, lint and build scripts in `Makefile`, `package.json`, `composer.json`, `pyproject.toml` |
+| Lint and format commands | `/finish` | the same scripts |
+| Branch and commit conventions | `/finish` | a descriptive branch name and message |
+| Pull request title and body | `/finish` | the shape of the last merged pull requests, else Why / What changed / Not in this PR / Tests |
+| Merge method | `/merge` | the method earlier pull requests used, else a merge commit |
+| Deploy step | `/merge` | none; it reports that nothing was deployed |
+| Issue tracker and its review and done rules | both | issue keys in the title, branch and body; GitHub closing keywords; skipped when there is no tracker |
+
+A minimal example:
+
+```markdown
+## Running checks
+
+- Full check, in this order: `composer test`, `npm run typecheck`, `npm run build`.
+- Lint: `vendor/bin/pint <files>`.
+
+## Pull requests
+
+- Branch `<type>/APP-<nr>-<slug>`, and `APP-<nr>` in every commit and the PR title.
+- Merge with a merge commit; keep the branch.
+
+## Issue tracker
+
+- Linear, team APP. On a PR: set In Review and link it. After a merge: set Done with the merge commit.
+```
+
+## Adding a skill
+
+Create `skills/<name>/SKILL.md`, follow the conventions in [`AGENTS.md`](AGENTS.md), add a row to the table above, and bump `version` in [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json).
+
+## License
+
+[MIT](LICENSE)

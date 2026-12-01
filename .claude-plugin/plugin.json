@@ -1,0 +1,13 @@
+{
+  "name": "nesthus",
+  "version": "0.1.0",
+  "description": "Terje Nesthus's Claude Code skills: /finish to run the full check and open a pull request, /merge to merge it and reconcile the issue tracker.",
+  "author": {
+    "name": "Terje Nesthus",
+    "url": "https://github.com/ekstremedia"
+  },
+  "homepage": "https://github.com/ekstremedia/nesthus-claude-skills",
+  "repository": "https://github.com/ekstremedia/nesthus-claude-skills",
+  "license": "MIT",
+  "keywords": ["skills", "workflow", "pull-request", "merge", "git", "github"]
+}
