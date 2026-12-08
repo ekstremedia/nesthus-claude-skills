@@ -9,7 +9,9 @@ My [Claude Code](https://claude.com/claude-code) skills, packaged so they work i
 | [`/finish`](skills/finish/SKILL.md) `[extra instructions]` | Finishes the work in hand, runs the project's full check and fixes every failure, then commits, pushes and opens a pull request (as a draft if a failure cannot be fixed). Moves the issues to review. |
 | [`/merge`](skills/merge/SKILL.md) `[pr-number]` | Merges the branch's pull request once it is open, mergeable and green, pulls the default branch, and reconciles every issue it belongs to: done, merge commit noted, follow-up work registered. Never deploys. |
 
-Both run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (the full check and a pull request for `/finish`, the merge for `/merge`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request.
+| [`/hygiene`](skills/hygiene/SKILL.md) `[extra instructions]` | Repo hygiene: goes through every open pull request, merges patch and minor version bumps and good old pull requests, resolves and pushes merge conflicts, and leaves major bumps for you. On a production repo it also reads logs and checks health, fixes small things and asks about big ones. If anything merged, it runs the full check on the result, fixes what fails and reports status. Never deploys. |
+
+All three run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (the full check and a pull request for `/finish`, the merge for `/merge`, the merges and conflict pushes for `/hygiene`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request.
 
 ## Install
 
@@ -24,7 +26,7 @@ Inside Claude Code:
 /plugin install nesthus@nesthus
 ```
 
-The skills are then `/nesthus:finish` and `/nesthus:merge`, and update with new releases of this repo.
+The skills are then `/nesthus:finish`, `/nesthus:merge` and `/nesthus:hygiene`, and update with new releases of this repo.
 
 ### As personal skills
 
@@ -34,7 +36,7 @@ cd nesthus-claude-skills
 ./install.sh
 ```
 
-This links each skill into `~/.claude/skills`, so it is available as plain `/finish` and `/merge` in every project, and an edit in the clone takes effect at once. `./install.sh --uninstall` removes the links again; an existing skill of the same name is never overwritten.
+This links each skill into `~/.claude/skills`, so it is available as plain `/finish`, `/merge` and `/hygiene` in every project, and an edit in the clone takes effect at once. `./install.sh --uninstall` removes the links again; an existing skill of the same name is never overwritten.
 
 A personal skill takes precedence over a project skill with the same name, so a repo's own `.claude/skills/merge` is shadowed while this one is installed.
 
@@ -50,12 +52,13 @@ The skills read the project's agent instructions (`AGENTS.md`, `CLAUDE.md` and t
 
 | The skill looks for | Used by | Fallback when the project says nothing |
 | --- | --- | --- |
-| The full check: commands and order | `/finish` | test, typecheck, lint and build scripts in `Makefile`, `package.json`, `composer.json`, `pyproject.toml` |
+| The full check: commands and order | `/finish`, `/hygiene` | test, typecheck, lint and build scripts in `Makefile`, `package.json`, `composer.json`, `pyproject.toml` |
 | Lint and format commands | `/finish` | the same scripts |
 | Branch and commit conventions | `/finish` | a descriptive branch name and message |
 | Pull request title and body | `/finish` | the shape of the last merged pull requests, else Why / What changed / Not in this PR / Tests |
-| Merge method | `/merge` | the method earlier pull requests used, else a merge commit |
-| Deploy step | `/merge` | none; it reports that nothing was deployed |
+| Merge method | `/merge`, `/hygiene` | the method earlier pull requests used, else a merge commit |
+| Deploy step | `/merge`, `/hygiene` | none; it reports that nothing was deployed |
+| Production repo, log locations and health URL | `/hygiene` | none; the production step is skipped and the report says so |
 | Issue tracker and its review and done rules | both | issue keys in the title, branch and body; GitHub closing keywords; skipped when there is no tracker |
 
 A minimal example:
