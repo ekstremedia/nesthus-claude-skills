@@ -1,6 +1,6 @@
 {
   "name": "nesthus",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Terje Nesthus's Claude Code skills: /finish to run the full check and open a pull request, /merge to merge it and reconcile the issue tracker, /hygiene to clean up open pull requests and check production.",
   "author": {
     "name": "Terje Nesthus",

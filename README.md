@@ -8,7 +8,7 @@ My [Claude Code](https://claude.com/claude-code) skills, packaged so they work i
 | --- | --- |
 | [`/finish`](skills/finish/SKILL.md) `[extra instructions]` | Finishes the work in hand, runs the project's full check and fixes every failure, then commits, pushes and opens a pull request (as a draft if a failure cannot be fixed). Moves the issues to review. |
 | [`/merge`](skills/merge/SKILL.md) `[pr-number]` | Merges the branch's pull request once it is open, mergeable and green, pulls the default branch, and reconciles every issue it belongs to: done, merge commit noted, follow-up work registered. Never deploys. |
-| [`/hygiene`](skills/hygiene/SKILL.md) `[extra instructions]` | Repo hygiene: goes through every open pull request and merges patch and minor version bumps and good forgotten pull requests from trusted authors, after testing them together with the full check and fixing what fails. Resolves and pushes merge conflicts; leaves major bumps and fresh pull requests for you. On a production repo it also reads logs and checks health, fixes small things in a pull request and asks about big ones. Works in a separate worktree, so a live checkout is never touched, and asks before a merge that deploys. |
+| [`/hygiene`](skills/hygiene/SKILL.md) `[extra instructions]` | Repo hygiene: goes through every open pull request and merges patch and minor version bumps and good forgotten pull requests from trusted authors, after testing them together with the full check and fixing what fails. Resolves and pushes merge conflicts; leaves major bumps and fresh pull requests for you. On a production repo it also reads the application, web server, runtime, database and system logs and checks health, fixes small things in a pull request and asks about big ones. Works in a separate worktree, so a live checkout is never touched, and asks before a merge that deploys. |
 
 All three run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (the full check and a pull request for `/finish`, the merge for `/merge`, the merges and conflict pushes for `/hygiene`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request, a merge that deploys.
 
@@ -25,7 +25,7 @@ Inside Claude Code:
 /plugin install nesthus@nesthus
 ```
 
-The skills are then `/nesthus:finish`, `/nesthus:merge` and `/nesthus:hygiene`, and update with new releases of this repo.
+The skills are then `/nesthus:finish`, `/nesthus:merge` and `/nesthus:hygiene`. A new release does not arrive on its own: see [Updating](#updating).
 
 ### As personal skills
 
@@ -38,6 +38,19 @@ cd nesthus-claude-skills
 This links each skill into `~/.claude/skills`, so it is available as plain `/finish`, `/merge` and `/hygiene` in every project, and an edit in the clone takes effect at once. `./install.sh --uninstall` removes the links again; an existing skill of the same name is never overwritten.
 
 A personal skill takes precedence over a project skill with the same name, so a repo's own `.claude/skills/merge` is shadowed while this one is installed.
+
+### Updating
+
+**Plugin:** Claude Code does not fetch new releases of this marketplace by itself, and running `/plugin marketplace add` or `/plugin install` again changes nothing once they are done. In a terminal:
+
+```bash
+claude plugin marketplace update nesthus
+claude plugin update nesthus@nesthus
+```
+
+Then restart Claude Code. The plugin is installed per user, so this updates every project on the machine; repeat it on each machine.
+
+**Personal skills:** `git pull` in the clone. When a release adds a skill, run `./install.sh` again: it links each skill by name, so a new one is not linked until then.
 
 ### Requirements
 
@@ -58,7 +71,8 @@ The skills read the project's agent instructions (`AGENTS.md`, `CLAUDE.md` and t
 | Merge method | `/merge`, `/hygiene` | the method earlier pull requests used, else a merge commit |
 | Deploy step | `/merge` | none; it reports that nothing was deployed |
 | Whether a merge to the default branch deploys | `/hygiene` | the repository's workflows and hosting config |
-| Production site, log locations and health URL; whether this folder is the live checkout | `/hygiene` | none; the production step is skipped and the report says so |
+| Production site, how to reach its server and its health URL; whether this folder is the live checkout | `/hygiene` | none; the production step is skipped and the report says so |
+| Log locations | `/hygiene` | the web server's, runtime's and system's own config |
 | Issue tracker and its review and done rules | all three | issue keys in the title, branch and body; GitHub closing keywords; skipped when there is no tracker |
 
 A minimal example:

@@ -14,7 +14,7 @@ Read the project's agent instructions (`AGENTS.md`, `CLAUDE.md` and the files th
 - the merge method, and whether merged branches are deleted; none named: the one earlier pull requests used (`git log --first-parent` of the default branch), else a merge commit;
 - the full check: commands and order; none named: the test, typecheck, lint and build scripts in `Makefile`, `package.json`, `composer.json`, `pyproject.toml` and the like;
 - the branch, commit and pull request conventions, and the issue tracker's after-merge rule;
-- **production:** whether the project runs a live site, and where its logs and health checks are (host, log paths, error tracker, health URL);
+- **production:** whether the project runs a live site, how to reach its server, and where its logs and health checks are (log paths, error tracker, health URL);
 - **live checkout:** whether this folder is the one the site runs from (the project says so; it sits on a server under a served path; its `.env` or equivalent sets a production environment);
 - **merge deploys:** whether a merge to the default branch deploys (a workflow on push to it with a deploy step, a hosting platform's auto-deploy, the project says so).
 
@@ -46,13 +46,20 @@ Done when every open pull request is in one group and is a candidate or has a st
 
 Only when §0 found a live site; otherwise skip this step and say so. On production, only read: logs, metrics, health checks. Restarts, config changes and deploys stay with the user.
 
-1. Logs: errors and warnings since the last deploy or the last 24 hours, whichever is shorter, grouped by message, with counts. Separate new errors from long-running noise.
-2. Health: the site answers, status codes and response times on its main routes, queue and scheduler state, failed jobs, disk and memory, certificate expiry, runtime or dependency versions with known advisories.
-3. Optimisation: slow queries, missing indexes, N+1 patterns, uncached heavy routes, oversized assets, debug mode on, noisy log lines that hide real errors.
+1. Logs, on every layer the site runs on:
+   - the application's own log and its error tracker;
+   - the web server (nginx, Apache, Caddy): its error log, and from the access log the rate of 5xx responses, the most frequent 404s, the slowest requests and bursts from single addresses or scanners;
+   - the runtime (PHP-FPM, the Node or Python process manager), queue workers and the scheduler;
+   - the database's error and slow-query logs;
+   - the system: failed services (`systemctl --failed`), out-of-memory kills and disk errors in the journal.
+
+   Where the project names no paths, find them in the server's own config (`nginx -T`, `apachectl -S`, the process manager's config). Take errors and warnings since the last deploy or the last 24 hours, whichever is shorter, grouped by message with counts, and separate new errors from long-running noise. A log you cannot read without a password: list it as not checked.
+2. Health: the site answers, status codes and response times on its main routes, queue and scheduler state, failed jobs, disk and memory, log files that are not rotated, certificate expiry, runtime or dependency versions with known advisories.
+3. Optimisation: slow queries, missing indexes, N+1 patterns, uncached heavy routes, oversized assets, debug mode on, noisy log lines that hide real errors, and web server and runtime settings (compression, cache headers on static files, HTTP/2, OPcache, worker pool sizes).
 
 Sort each finding:
 
-- **Small:** local, safe and clearly correct (a wrong config key, a log level, a missing index on a small table, an obvious query fix). Commit the fix to `hygiene/<date>`, cut from `origin/<default>` in the worktree, in the project's commit format, with a test when behaviour changes.
+- **Small:** local, safe and clearly correct, and in the repository (a wrong config key, a log level, a missing index on a small table, an obvious query fix; server config only when the repository holds it). Commit the fix to `hygiene/<date>`, cut from `origin/<default>` in the worktree, in the project's commit format, with a test when behaviour changes.
 - **Big:** touches data or the schema of a large table, infrastructure or cost, changes what users see, or is not clearly correct. Leave it unfixed; collect the evidence, the proposed fix and its risk for the report.
 
 Done when every finding is a commit on `hygiene/<date>` or a question. Logs unreachable: say so and list what you could not check.

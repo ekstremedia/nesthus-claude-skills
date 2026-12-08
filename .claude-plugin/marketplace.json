@@ -10,9 +10,15 @@
     {
       "name": "nesthus",
       "source": "./",
-      "description": "/finish runs the project's full check and opens a pull request; /merge merges it and reconciles the issue tracker.",
+      "description": "/finish runs the project's full check and opens a pull request; /merge merges it and reconciles the issue tracker; /hygiene merges safe pull requests, checks production and runs the full check on the result.",
       "category": "productivity",
-      "keywords": ["skills", "workflow", "pull-request", "merge"]
+      "keywords": [
+        "skills",
+        "workflow",
+        "pull-request",
+        "merge",
+        "hygiene"
+      ]
     }
   ]
 }
