@@ -1,7 +1,7 @@
 {
   "name": "nesthus",
-  "version": "0.3.0",
-  "description": "Terje Nesthus's Claude Code skills: /finish to run the full check and open a pull request, /merge to merge it and reconcile the issue tracker, /hygiene to clean up open pull requests and check production.",
+  "version": "0.4.0",
+  "description": "Terje Nesthus's Claude Code skills: /prepare to plan an issue in a worktree of its own, /finish to run the full check and open a pull request, /merge to merge it and reconcile the issue tracker, /hygiene to clean up open pull requests and check production.",
   "author": {
     "name": "Terje Nesthus",
     "url": "https://github.com/ekstremedia"
@@ -9,5 +9,5 @@
   "homepage": "https://github.com/ekstremedia/nesthus-claude-skills",
   "repository": "https://github.com/ekstremedia/nesthus-claude-skills",
   "license": "MIT",
-  "keywords": ["skills", "workflow", "pull-request", "merge", "git", "github"]
+  "keywords": ["skills", "workflow", "planning", "worktree", "pull-request", "merge", "git", "github"]
 }
