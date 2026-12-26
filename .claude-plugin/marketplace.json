@@ -10,7 +10,7 @@
     {
       "name": "nesthus",
       "source": "./",
-      "description": "/prepare makes a worktree, a branch and a committed plan for an issue; /finish runs the project's full check and opens a pull request; /merge merges it and reconciles the issue tracker; /hygiene merges safe pull requests, checks production and runs the full check on the result.",
+      "description": "/prepare sets up a worktree and branch for an issue or idea, checks the local site where supported and commits a plan. /finish runs the project's full check and opens a pull request; /merge merges it and reconciles the issue tracker; /hygiene merges safe pull requests, checks production and runs the full check on the result.",
       "category": "productivity",
       "keywords": [
         "skills",

@@ -6,12 +6,16 @@ My [Claude Code](https://claude.com/claude-code) skills, packaged so they work i
 
 | Skill | What it does |
 | --- | --- |
-| [`/prepare`](skills/prepare/SKILL.md) `<issue or description> [extra instructions]` | Prepares an issue for work: reads it and the code it touches, makes a branch in a worktree of its own, writes a phased plan and commits it there. Then stops: no code, no push. |
+| [`/prepare`](skills/prepare/SKILL.md) `<issue or idea> [extra instructions]` | Makes a branch and worktree, commits a phased plan and stops before implementation. Where the project provides a local site, it sets up the options the task needs and checks the URL before handing it over. |
 | [`/finish`](skills/finish/SKILL.md) `[extra instructions]` | Finishes the work in hand, runs the project's full check and fixes every failure, then commits, pushes and opens a pull request (as a draft if a failure cannot be fixed). Moves the issues to review. |
 | [`/merge`](skills/merge/SKILL.md) `[pr-number]` | Merges the branch's pull request once it is open, mergeable and green, pulls the default branch, and reconciles every issue it belongs to: done, merge commit noted, follow-up work registered. Never deploys. |
 | [`/hygiene`](skills/hygiene/SKILL.md) `[extra instructions]` | Repo hygiene: goes through every open pull request and merges patch and minor version bumps and good forgotten pull requests from trusted authors, after testing them together with the full check and fixing what fails. Resolves and pushes merge conflicts; leaves major bumps and fresh pull requests for you. On a production repo it also reads the application, web server, runtime, database and system logs and checks health, fixes small things in a pull request and asks about big ones. Works in a separate worktree, so a live checkout is never touched, and asks before a merge that deploys. |
 
-All four run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (a worktree, a branch and a committed plan for `/prepare`, the full check and a pull request for `/finish`, the merge for `/merge`, the merges and conflict pushes for `/hygiene`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request, an issue somebody has already started, a merge that deploys.
+All four run only when you type them; Claude never starts them on its own. Typing one is your yes to what it does (a worktree, a branch, a local site where supported and a committed plan for `/prepare`, the full check and a pull request for `/finish`, the merge for `/merge`, the merges and conflict pushes for `/hygiene`), and each stops and asks before anything it cannot undo safely: red checks, uncommitted changes, more than one candidate pull request, an issue somebody has already started, a merge that deploys.
+
+## Preparing a task
+
+Try `/prepare #123` or `/prepare show available bike rentals on the map`. You can add instructions such as `use the local sample catalogue`. The skill reads the project's setup rules to select the options it needs. It leaves the new site running and reports its URL, branch, worktree and plan. If setup is blocked, it tells you what is missing and how to resume.
 
 ## Install
 
@@ -69,6 +73,7 @@ The skills read the project's agent instructions (`AGENTS.md`, `CLAUDE.md` and t
 | Lint and format commands | `/finish` | the same scripts |
 | Branch and commit conventions | `/prepare`, `/finish` | a descriptive branch name and message |
 | Worktree command | `/prepare` | `git worktree add`, beside the main checkout |
+| When to start a local site, how to start one in an existing worktree, which options or local data each task needs and how to verify readiness | `/prepare` | Skip site setup |
 | Where plans live and their template | `/prepare` | `plans/<slug>.md`, with the skill's own list of contents |
 | Pull request title and body | `/finish` | the shape of the last merged pull requests, else Why / What changed / Not in this PR / Tests |
 | Merge method | `/merge`, `/hygiene` | the method earlier pull requests used, else a merge commit |
